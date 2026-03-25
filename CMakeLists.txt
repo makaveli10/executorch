@@ -1097,6 +1097,10 @@ if(EXECUTORCH_BUILD_EXECUTOR_RUNNER)
     list(APPEND _executor_runner_libs bundled_program)
   endif()
 
+  # TQ2 CPU operator library
+  include(${CMAKE_CURRENT_SOURCE_DIR}/kernels/optimized/cpu/tq2_ops.cmake)
+  list(APPEND _executor_runner_libs $<LINK_LIBRARY:WHOLE_ARCHIVE,tq2_cpu_ops>)
+
   add_executable(executor_runner ${_executor_runner__srcs})
   if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_link_options_gc_sections(executor_runner)

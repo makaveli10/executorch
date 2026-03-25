@@ -48,6 +48,16 @@ set(TORCH_ROOT ${EXECUTORCH_ROOT}/third-party/pytorch)
 
 include(${EXECUTORCH_ROOT}/tools/cmake/Utils.cmake)
 
+set(_tq2_lib "${CMAKE_INSTALL_PREFIX}/lib/libtq2_cpu_ops.a")
+if(EXISTS "${_tq2_lib}")
+  add_library(tq2_cpu_ops STATIC IMPORTED GLOBAL)
+  set_target_properties(tq2_cpu_ops PROPERTIES
+    IMPORTED_LOCATION "${_tq2_lib}"
+    INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_INSTALL_PREFIX}/include"
+  )
+  message(STATUS "Linking TQ2 ops from: ${_tq2_lib}")
+endif()
+
 if(NOT PYTHON_EXECUTABLE)
   resolve_python_executable()
 endif()
