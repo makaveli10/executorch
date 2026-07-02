@@ -99,14 +99,23 @@ class LlamaRunner(ABC):
     ) -> List[int]:
         # Prefill
         prefill_start = time.time()
-        logits = self.forward(
-            tokens=torch.tensor([prompt_tokens], dtype=torch.long, device=self.device),
-            input_pos=(
-                torch.tensor([pos_base], dtype=torch.long, device=self.device)
-                if self.use_kv_cache
-                else None
-            ),
-        )
+        if self.use_kv_cache:
+            # Feed prompt tokens one at a time so the exported method can use a
+            # static seq_len=1 input (required by e.g. the Vulkan delegate, which
+            # is exported with --disable_dynamic_shape). Only the last logits matter.
+            for i, tok in enumerate(prompt_tokens):
+                logits = self.forward(
+                    tokens=torch.tensor([[tok]], dtype=torch.long, device=self.device),
+                    input_pos=torch.tensor(
+                        [pos_base + i], dtype=torch.long, device=self.device
+                    ),
+                )
+        else:
+            logits = self.forward(
+                tokens=torch.tensor(
+                    [prompt_tokens], dtype=torch.long, device=self.device
+                ),
+            )
         prefill_time = time.time() - prefill_start
 
         current_token = next_token(logits, temperature, top_p)
