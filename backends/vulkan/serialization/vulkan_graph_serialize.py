@@ -30,6 +30,16 @@ from executorch.exir._serialize._flatbuffer import _flatc_compile, _flatc_decomp
 def convert_to_flatbuffer(vk_graph: VkGraph) -> bytes:
     vk_graph_json = json.dumps(vk_graph, cls=_DataclassEncoder)
 
+    # Python's json emits non-finite floats as -Infinity/Infinity/NaN, which the
+    # bundled flatc JSON parser rejects ("cannot parse value starting with: -").
+    # Replace with finite sentinels representable in float32 (e.g. attention mask
+    # -inf fill). Order matters: strip "-Infinity" before "Infinity".
+    vk_graph_json = (
+        vk_graph_json.replace("-Infinity", "-3.0e38")
+        .replace("Infinity", "3.0e38")
+        .replace("NaN", "0.0")
+    )
+
     with tempfile.TemporaryDirectory() as d:
         schema_path = os.path.join(d, "schema.fbs")
         with open(schema_path, "wb") as schema_file:
