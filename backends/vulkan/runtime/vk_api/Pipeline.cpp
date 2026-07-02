@@ -8,6 +8,7 @@
 
 #include <executorch/backends/vulkan/runtime/vk_api/Pipeline.h>
 
+#include <algorithm>
 #include <fstream>
 
 namespace vkcompute {
